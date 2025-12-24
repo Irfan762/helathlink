@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Eye, EyeOff, Shield } from "lucide-react";
+import { Eye, EyeOff, Shield, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 
 const AdminLogin = () => {
@@ -16,7 +16,6 @@ const AdminLogin = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Check if user is already logged in
     const checkUser = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
@@ -96,42 +95,40 @@ const AdminLogin = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-primary/5 to-primary/10 p-4">
-      <Card className="w-full max-w-md shadow-[var(--shadow-elevated)] border-border/50">
-        <CardHeader className="space-y-4 text-center pb-8">
-          <div className="mx-auto w-16 h-16 bg-primary/15 rounded-2xl flex items-center justify-center">
-            <Shield className="w-10 h-10 text-primary" />
+    <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+      {/* Background Effects */}
+      <div className="absolute inset-0 bg-background" />
+      <div className="absolute top-0 left-0 w-96 h-96 bg-primary/20 rounded-full blur-3xl" />
+      <div className="absolute bottom-0 right-0 w-96 h-96 bg-accent/10 rounded-full blur-3xl" />
+
+      <Card className="w-full max-w-md relative z-10 border-border/50 shadow-soft-lg">
+        <CardHeader className="space-y-4 text-center pb-6">
+          <div className="mx-auto w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center">
+            <Shield className="w-8 h-8 text-primary" />
           </div>
-          <div>
-            <CardTitle className="text-3xl font-bold text-foreground">
-              Admin Portal
-            </CardTitle>
-            <CardDescription className="text-muted-foreground mt-2">
-              Secure administrator access only
-            </CardDescription>
+          <div className="space-y-2">
+            <CardTitle className="text-2xl md:text-3xl font-bold">Admin Portal</CardTitle>
+            <CardDescription>Secure administrator access only</CardDescription>
           </div>
         </CardHeader>
+
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-foreground">
-                Email Address
-              </Label>
+              <Label htmlFor="email">Email Address</Label>
               <Input
                 id="email"
                 type="email"
                 placeholder="admin@hospital.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="bg-background border-input"
                 disabled={loading}
+                className="h-11"
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-foreground">
-                Password
-              </Label>
+              <Label htmlFor="password">Password</Label>
               <div className="relative">
                 <Input
                   id="password"
@@ -139,8 +136,8 @@ const AdminLogin = () => {
                   placeholder="Enter your password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="bg-background border-input pr-10"
                   disabled={loading}
+                  className="h-11 pr-10"
                 />
                 <button
                   type="button"
@@ -148,22 +145,36 @@ const AdminLogin = () => {
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                   tabIndex={-1}
                 >
-                  {showPassword ? (
-                    <EyeOff className="w-4 h-4" />
-                  ) : (
-                    <Eye className="w-4 h-4" />
-                  )}
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
             </div>
 
             <Button
               type="submit"
-              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
+              className="w-full h-11 shadow-soft gap-2"
               disabled={loading}
             >
-              {loading ? "Verifying..." : "Admin Login"}
+              {loading ? (
+                <div className="w-5 h-5 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
+              ) : (
+                <>
+                  Admin Login
+                  <ArrowRight className="w-4 h-4" />
+                </>
+              )}
             </Button>
+
+            <p className="text-center text-sm text-muted-foreground mt-4">
+              For clinic access, please use the{" "}
+              <button
+                type="button"
+                onClick={() => navigate("/login")}
+                className="text-primary hover:underline font-medium"
+              >
+                clinic login
+              </button>
+            </p>
           </form>
         </CardContent>
       </Card>
