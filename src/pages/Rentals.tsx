@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
 import Navigation from "@/components/Navigation";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Calendar, DollarSign, Clock, CheckCircle, XCircle } from "lucide-react";
+import { Calendar, IndianRupee, Clock, CheckCircle, XCircle, Package } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
@@ -36,7 +36,6 @@ const Rentals = () => {
   const fetchRentals = async () => {
     try {
       if (isAdmin) {
-        // Admins see all actual rentals
         const { data, error } = await supabase
           .from("rentals")
           .select("*")
@@ -44,7 +43,6 @@ const Rentals = () => {
         if (error) throw error;
         setRentals(data || []);
       } else {
-        // Users see their own rental requests
         const { data, error } = await supabase
           .from("rental_requests")
           .select("*")
@@ -77,39 +75,95 @@ const Rentals = () => {
     }
   };
 
+  const getStatusBadge = (rental: Rental) => {
+    if (isAdmin) {
+      return (
+        <Badge 
+          variant={rental.status === "ongoing" ? "default" : "secondary"}
+          className="capitalize"
+        >
+          {rental.status}
+        </Badge>
+      );
+    }
+
+    switch (rental.admin_status) {
+      case "pending":
+        return (
+          <Badge variant="outline" className="gap-1.5 border-warning/50 text-warning bg-warning/10">
+            <Clock className="h-3 w-3" />
+            Pending
+          </Badge>
+        );
+      case "approved":
+        return (
+          <Badge className="gap-1.5 bg-success text-success-foreground">
+            <CheckCircle className="h-3 w-3" />
+            Approved
+          </Badge>
+        );
+      case "rejected":
+        return (
+          <Badge variant="destructive" className="gap-1.5">
+            <XCircle className="h-3 w-3" />
+            Rejected
+          </Badge>
+        );
+      default:
+        return null;
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <div className="container mx-auto px-4 py-8">
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold mb-2">{isAdmin ? "All Rentals" : "My Rental Requests"}</h1>
+      
+      <div className="container mx-auto px-4 py-6 md:py-8">
+        {/* Header */}
+        <div className="mb-6 md:mb-8">
+          <h1 className="text-3xl md:text-4xl font-bold mb-2">
+            {isAdmin ? "All Rentals" : "My Rental Requests"}
+          </h1>
           <p className="text-muted-foreground">
-            {isAdmin ? "Manage all active rentals" : "View your rental requests and their approval status"}
+            {isAdmin 
+              ? "Manage all active rentals" 
+              : "View your rental requests and their approval status"}
           </p>
         </div>
+
         {loading ? (
-          <div className="text-center py-12">
-            <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <div className="flex flex-col items-center justify-center py-16">
+            <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mb-4" />
             <p className="text-muted-foreground">Loading rentals...</p>
           </div>
         ) : rentals.length === 0 ? (
-          <Card><CardContent className="py-12 text-center">
-            <Calendar className="h-16 w-16 mx-auto mb-4 text-muted-foreground" />
-            <h2 className="text-2xl font-bold mb-2">{isAdmin ? "No Active Rentals" : "No Rental Requests"}</h2>
-            <p className="text-muted-foreground">
-              {isAdmin 
-                ? "No active rentals at the moment." 
-                : "You haven't submitted any rental requests yet."}
-            </p>
-          </CardContent></Card>
+          <Card className="border-border/50">
+            <CardContent className="py-16 text-center">
+              <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
+                <Package className="h-8 w-8 text-muted-foreground" />
+              </div>
+              <h2 className="text-xl font-semibold mb-2">
+                {isAdmin ? "No Active Rentals" : "No Rental Requests"}
+              </h2>
+              <p className="text-muted-foreground">
+                {isAdmin 
+                  ? "No active rentals at the moment." 
+                  : "You haven't submitted any rental requests yet."}
+              </p>
+            </CardContent>
+          </Card>
         ) : (
-          <div className="grid gap-6">
-            {rentals.map((rental) => (
-              <Card key={rental.id}>
-                <CardContent className="p-6">
-                  <div className="flex items-start justify-between mb-4">
-                    <div>
-                      <h2 className="text-2xl font-bold">{rental.machine_name}</h2>
+          <div className="grid gap-4 md:gap-6">
+            {rentals.map((rental, index) => (
+              <Card 
+                key={rental.id}
+                className="border-border/50 shadow-soft animate-fade-in"
+                style={{ animationDelay: `${index * 50}ms` }}
+              >
+                <CardContent className="p-4 md:p-6">
+                  <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-4">
+                    <div className="space-y-1">
+                      <h2 className="text-xl md:text-2xl font-bold">{rental.machine_name}</h2>
                       {isAdmin && rental.start_date && (
                         <p className="text-sm text-muted-foreground">
                           Started: {new Date(rental.start_date).toLocaleDateString()}
@@ -121,57 +175,36 @@ const Rentals = () => {
                         </p>
                       )}
                     </div>
-                    <div className="flex flex-col items-end gap-2">
-                      {isAdmin ? (
-                        <Badge variant={rental.status === "ongoing" ? "default" : "secondary"}>
-                          {rental.status}
-                        </Badge>
-                      ) : (
-                        <>
-                          {rental.admin_status === "pending" && (
-                            <Badge variant="outline" className="gap-1">
-                              <Clock className="h-3 w-3" />
-                              Pending Approval
-                            </Badge>
-                          )}
-                          {rental.admin_status === "approved" && (
-                            <Badge variant="default" className="gap-1 bg-success">
-                              <CheckCircle className="h-3 w-3" />
-                              Approved
-                            </Badge>
-                          )}
-                          {rental.admin_status === "rejected" && (
-                            <Badge variant="destructive" className="gap-1">
-                              <XCircle className="h-3 w-3" />
-                              Rejected
-                            </Badge>
-                          )}
-                        </>
-                      )}
-                    </div>
+                    {getStatusBadge(rental)}
                   </div>
 
                   {!isAdmin && rental.user_name && (
-                    <div className="mb-4 p-3 bg-muted/50 rounded-lg">
-                      <p className="text-sm"><span className="font-medium">Name:</span> {rental.user_name}</p>
-                      <p className="text-sm"><span className="font-medium">Phone:</span> {rental.phone}</p>
-                      <p className="text-sm"><span className="font-medium">Location:</span> {rental.village_name}</p>
+                    <div className="mb-4 p-3 md:p-4 bg-muted/50 rounded-xl">
+                      <div className="grid sm:grid-cols-3 gap-2 text-sm">
+                        <p><span className="font-medium text-foreground">Name:</span> {rental.user_name}</p>
+                        <p><span className="font-medium text-foreground">Phone:</span> {rental.phone}</p>
+                        <p><span className="font-medium text-foreground">Location:</span> {rental.village_name}</p>
+                      </div>
                     </div>
                   )}
 
-                  <div className="grid md:grid-cols-2 gap-4 mb-4">
-                    <div className="flex items-center gap-3">
-                      <Calendar className="h-5 w-5 text-muted-foreground" />
+                  <div className="grid sm:grid-cols-2 gap-4 mb-4">
+                    <div className="flex items-center gap-3 p-3 bg-muted/30 rounded-xl">
+                      <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                        <Calendar className="h-5 w-5 text-primary" />
+                      </div>
                       <div>
-                        <p className="text-sm text-muted-foreground">Duration</p>
-                        <p className="font-medium">{rental.rental_duration}</p>
+                        <p className="text-xs text-muted-foreground">Duration</p>
+                        <p className="font-semibold">{rental.rental_duration}</p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <DollarSign className="h-5 w-5 text-muted-foreground" />
+                    <div className="flex items-center gap-3 p-3 bg-muted/30 rounded-xl">
+                      <div className="w-10 h-10 rounded-lg bg-success/10 flex items-center justify-center">
+                        <IndianRupee className="h-5 w-5 text-success" />
+                      </div>
                       <div>
-                        <p className="text-sm text-muted-foreground">Total Price</p>
-                        <p className="text-2xl font-bold text-primary">
+                        <p className="text-xs text-muted-foreground">Total Price</p>
+                        <p className="text-xl font-bold text-primary">
                           ₹{rental.total_price.toLocaleString()}
                         </p>
                       </div>
@@ -179,13 +212,14 @@ const Rentals = () => {
                   </div>
 
                   {isAdmin && rental.status === "ongoing" && (
-                    <div className="flex gap-2">
+                    <div className="flex flex-col sm:flex-row gap-2">
                       <Button 
                         variant="outline" 
                         size="sm" 
                         onClick={() => updateRentalStatus(rental.id, "completed")} 
                         className="flex-1"
                       >
+                        <CheckCircle className="h-4 w-4 mr-2" />
                         Mark Completed
                       </Button>
                       <Button 

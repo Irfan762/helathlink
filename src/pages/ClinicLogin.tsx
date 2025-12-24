@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Eye, EyeOff, Activity } from "lucide-react";
+import { Eye, EyeOff, Activity, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 
 const ClinicLogin = () => {
@@ -18,7 +18,6 @@ const ClinicLogin = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Check if user is already logged in
     const checkUser = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
@@ -123,59 +122,61 @@ const ClinicLogin = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-secondary/5 p-4">
-      <Card className="w-full max-w-md shadow-[var(--shadow-elevated)] border-border/50">
-        <CardHeader className="space-y-4 text-center pb-8">
-          <div className="mx-auto w-16 h-16 bg-secondary/10 rounded-2xl flex items-center justify-center">
-            <Activity className="w-10 h-10 text-secondary" />
+    <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+      {/* Background Effects */}
+      <div className="absolute inset-0 bg-background" />
+      <div className="absolute top-0 right-0 w-96 h-96 bg-secondary/20 rounded-full blur-3xl" />
+      <div className="absolute bottom-0 left-0 w-96 h-96 bg-primary/10 rounded-full blur-3xl" />
+
+      <Card className="w-full max-w-md relative z-10 border-border/50 shadow-soft-lg">
+        <CardHeader className="space-y-4 text-center pb-6">
+          <div className="mx-auto w-16 h-16 rounded-2xl gradient-hero flex items-center justify-center shadow-soft">
+            <Activity className="w-8 h-8 text-primary-foreground" />
           </div>
-          <div>
-            <CardTitle className="text-3xl font-bold text-foreground">
-              Medical Equipment Platform
+          <div className="space-y-2">
+            <CardTitle className="text-2xl md:text-3xl font-bold">
+              {isSignup ? "Create Account" : "Welcome Back"}
             </CardTitle>
-            <CardDescription className="text-muted-foreground mt-2">
-              {isSignup ? "Create your clinic account" : "Sign in to your clinic account"}
+            <CardDescription>
+              {isSignup 
+                ? "Sign up to access medical equipment" 
+                : "Sign in to your clinic account"}
             </CardDescription>
           </div>
         </CardHeader>
+
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-4">
             {isSignup && (
               <div className="space-y-2">
-                <Label htmlFor="fullName" className="text-foreground">
-                  Full Name
-                </Label>
+                <Label htmlFor="fullName">Full Name</Label>
                 <Input
                   id="fullName"
                   type="text"
                   placeholder="Dr. John Smith"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="bg-background border-input"
                   disabled={loading}
+                  className="h-11"
                 />
               </div>
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-foreground">
-                Email Address
-              </Label>
+              <Label htmlFor="email">Email Address</Label>
               <Input
                 id="email"
                 type="email"
                 placeholder="clinic@hospital.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="bg-background border-input"
                 disabled={loading}
+                className="h-11"
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-foreground">
-                Password
-              </Label>
+              <Label htmlFor="password">Password</Label>
               <div className="relative">
                 <Input
                   id="password"
@@ -183,8 +184,8 @@ const ClinicLogin = () => {
                   placeholder="Enter your password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="bg-background border-input pr-10"
                   disabled={loading}
+                  className="h-11 pr-10"
                 />
                 <button
                   type="button"
@@ -192,33 +193,44 @@ const ClinicLogin = () => {
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                   tabIndex={-1}
                 >
-                  {showPassword ? (
-                    <EyeOff className="w-4 h-4" />
-                  ) : (
-                    <Eye className="w-4 h-4" />
-                  )}
+                  {showPassword ? <EyeOff className="w-4 w-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
             </div>
 
             <Button
               type="submit"
-              className="w-full bg-secondary hover:bg-secondary/90 text-secondary-foreground"
+              className="w-full h-11 shadow-soft gap-2"
               disabled={loading}
             >
-              {loading ? "Processing..." : isSignup ? "Create Account" : "Sign In"}
+              {loading ? (
+                <div className="w-5 h-5 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
+              ) : (
+                <>
+                  {isSignup ? "Create Account" : "Sign In"}
+                  <ArrowRight className="w-4 h-4" />
+                </>
+              )}
             </Button>
 
-            <div className="text-center">
-              <button
-                type="button"
-                onClick={() => setIsSignup(!isSignup)}
-                className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-                disabled={loading}
-              >
-                {isSignup ? "Already have an account? Sign in" : "Don't have an account? Sign up"}
-              </button>
+            <div className="relative my-6">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-border" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-card px-2 text-muted-foreground">or</span>
+              </div>
             </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full h-11"
+              onClick={() => setIsSignup(!isSignup)}
+              disabled={loading}
+            >
+              {isSignup ? "Already have an account? Sign in" : "Don't have an account? Sign up"}
+            </Button>
           </form>
         </CardContent>
       </Card>
